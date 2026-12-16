@@ -1,17 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import {
-  ArrowDown, ArrowLeft, ArrowUpLeft, AudioLines, BookOpen, ChevronDown,
-  CirclePlay, Clock3, GraduationCap, Guitar, Headphones, Mail, Menu,
-  Piano, Search, ShoppingBag, SlidersHorizontal, UserRound, X,
+  ArrowDown, ArrowLeft, ArrowUpLeft, AudioLines, BookOpen, CirclePlay,
+  GraduationCap, Guitar, Headphones, Mail, Menu, Piano, Search, ShoppingBag, UserRound, X,
 } from 'lucide-react'
-import { articles, courses, image, instruments, number, price, questions, santurCredits } from './content.js'
+import { articles, courses, image, instruments, number, questions, santurCredits } from './content.js'
+import { ArticleCard, CourseCard, FaqList, FeedbackForm } from './components.jsx'
 import { DialogContent, SiteDialog, readLocal, writeLocal } from './interactions.jsx'
+import { instrumentLink } from './links.js'
 
 const navigation = [
-  ['خانه', '#home'],
-  ['دوره‌های آموزشی', '#courses'],
-  ['مجلهٔ موسیقی', '#journal'],
-  ['سوالات متداول', '#support'],
+  ['خانه', '/'],
+  ['دوره‌های آموزشی', '/courses'],
+  ['مجلهٔ موسیقی', '/journal'],
+  ['سوالات متداول', '/faq'],
 ]
 
 const benefits = [
@@ -21,12 +23,16 @@ const benefits = [
   { icon: BookOpen, title: 'مجلهٔ آموزشی رایگان', text: 'راهنمای ساز، تمرین و نت‌خوانی' },
 ]
 
+function scrollKey({ key, pathname, search, hash }) {
+  return key === 'default' ? `${pathname}${search}${hash}` : key
+}
+
 function Brand({ footer = false }) {
   return (
-    <a className="brand inline-flex items-center gap-3" href="#home">
+    <Link className="brand inline-flex items-center gap-3" to="/">
       <span className="brand-mark"><AudioLines size={25} strokeWidth={1.9} /></span>
       <span className="brand-name">{footer ? 'آموزشگاه شهرآوا' : 'شهرآوا'}</span>
-    </a>
+    </Link>
   )
 }
 
@@ -38,7 +44,7 @@ function Header({ count, open }) {
       <div className="site-width header-row flex items-center justify-between gap-5">
         <Brand />
         <nav className="desktop-nav flex items-center" aria-label="منوی اصلی">
-          {navigation.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+          {navigation.map(([label, href]) => <NavLink key={href} to={href} end={href === '/'}>{label}</NavLink>)}
         </nav>
         <div className="header-actions flex items-center gap-2">
           <button type="button" className="icon-button" aria-label="جستجو" onClick={() => open('search')}><Search size={20} /></button>
@@ -55,7 +61,7 @@ function Header({ count, open }) {
         </div>
       </div>
       <nav id="mobile-nav" className="mobile-nav site-width" aria-label="منوی موبایل" hidden={!menuOpen}>
-        {navigation.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
+        {navigation.map(([label, href]) => <NavLink key={href} to={href} end={href === '/'} onClick={() => setMenuOpen(false)}>{label}</NavLink>)}
       </nav>
     </header>
   )
@@ -73,7 +79,7 @@ function Hero() {
           <h1 id="hero-title">موسیقی را از<br /><strong>همین‌جا شروع کن</strong></h1>
           <p className="hero-description">از اولین نت تا قطعه‌ای که همیشه دوست داشتی بنوازی. با دوره‌های شهرآوا، به ریتم خودت یاد بگیر.</p>
           <div className="hero-actions flex flex-wrap items-center gap-3">
-            <a className="button button-apricot" href="#courses">مشاهدهٔ دوره‌ها <ArrowLeft size={17} /></a>
+            <Link className="button button-apricot" to="/courses">مشاهدهٔ دوره‌ها <ArrowLeft size={17} /></Link>
             <a className="button button-glass" href="#guide">راهنمای انتخاب ساز</a>
           </div>
         </div>
@@ -96,7 +102,7 @@ function Benefits() {
   )
 }
 
-function InstrumentBanners({ choose }) {
+function InstrumentBanners() {
   return (
     <section className="instruments site-width section-gap" aria-labelledby="instrument-title">
       <div className="section-heading">
@@ -104,7 +110,7 @@ function InstrumentBanners({ choose }) {
         <p>با سازی شروع کن که دلت می‌خواهد صدایش را بشنوی.</p>
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
-        <a className="instrument-banner instrument-guitar" href="#courses" onClick={() => choose('guitar')}>
+        <Link className="instrument-banner instrument-guitar" to={instrumentLink('guitar')}>
           <img src={image('guitar-basics')} alt="" loading="lazy" width="228" height="152" />
           <div className="instrument-content">
             <Guitar size={25} strokeWidth={1.55} />
@@ -112,8 +118,8 @@ function InstrumentBanners({ choose }) {
             <p>از آکوردهای اول تا اجرای قطعه</p>
             <span>دوره‌های گیتار <ArrowUpLeft size={17} /></span>
           </div>
-        </a>
-        <a className="instrument-banner instrument-piano" href="#courses" onClick={() => choose('piano')}>
+        </Link>
+        <Link className="instrument-banner instrument-piano" to={instrumentLink('piano')}>
           <img src={image('piano')} alt="" loading="lazy" width="481" height="230" />
           <div className="instrument-content">
             <Piano size={25} strokeWidth={1.55} />
@@ -121,42 +127,15 @@ function InstrumentBanners({ choose }) {
             <p>از نت‌خوانی تا نواختن با دو دست</p>
             <span>دوره‌های پیانو <ArrowUpLeft size={17} /></span>
           </div>
-        </a>
+        </Link>
       </div>
     </section>
   )
 }
 
-function CourseCard({ course, open }) {
-  const discount = course.original && Math.round((1 - course.price / course.original) * 100)
+function CourseCatalog() {
+  const [selected, choose] = useState('guitar')
 
-  return (
-    <article className="course-card">
-      <div className="course-picture">
-        <img src={image(course.image)} alt="" loading="lazy" width="272" height="182" />
-        {discount && <span className="course-discount">{number.format(discount)}٪ تخفیف</span>}
-      </div>
-      <div className="course-body">
-        <div className="course-meta flex flex-wrap gap-x-3 gap-y-1">
-          <span><SlidersHorizontal size={15} />{course.level}</span>
-          <span><CirclePlay size={15} />{number.format(course.sessions)} جلسه</span>
-        </div>
-        <h3><button type="button" className="card-trigger" onClick={() => open('course', course)}>{course.title}</button></h3>
-        <div className="course-bottom flex items-center justify-between gap-2">
-          <div className="course-price">
-            {course.original && <del>{price(course.original)}</del>}
-            <strong>{number.format(course.price)} <small>تومان</small></strong>
-          </div>
-          <span className="icon-button course-link" aria-hidden="true">
-            <ArrowLeft size={19} />
-          </span>
-        </div>
-      </div>
-    </article>
-  )
-}
-
-function CourseCatalog({ selected, choose, open }) {
   return (
     <section className="site-width section-gap" id="courses" aria-labelledby="course-title">
       <div className="section-heading catalog-heading">
@@ -171,8 +150,9 @@ function CourseCatalog({ selected, choose, open }) {
         </div>
       </div>
       <div className="course-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        {courses.filter((course) => course.instrument === selected).map((course) => <CourseCard key={course.id} course={course} open={open} />)}
+        {courses.filter((course) => course.instrument === selected).map((course) => <CourseCard key={course.id} course={course} />)}
       </div>
+      <Link className="browse-link" to="/courses">همهٔ دوره‌های آموزشی <ArrowLeft size={17} /></Link>
     </section>
   )
 }
@@ -222,28 +202,6 @@ function Newsletter() {
 }
 
 function Support() {
-  const [status, setStatus] = useState('')
-
-  function sendFeedback(event) {
-    event.preventDefault()
-    const form = event.currentTarget
-    const values = new FormData(form)
-    const name = values.get('name').trim()
-    const message = values.get('message').trim()
-
-    if (!name || !message) {
-      setStatus('نام و متن پیام را وارد کنید.')
-      return
-    }
-
-    if (writeLocal('feedback', [...readLocal('feedback', []), { name, message }])) {
-      form.reset()
-      setStatus('پیام شما در همین دستگاه ذخیره شد.')
-    } else {
-      setStatus('ذخیرهٔ پیام ممکن نشد. تنظیمات ذخیره‌سازی مرورگر را بررسی کنید.')
-    }
-  }
-
   return (
     <section className="site-width section-gap" id="support" aria-labelledby="support-title">
       <div className="section-heading">
@@ -251,27 +209,11 @@ function Support() {
         <p>پاسخ چند سوال رایج پیش از شروع تمرین.</p>
       </div>
       <div className="support-grid">
-        <div className="faq-list">
-          {questions.map(([question, answer], index) => (
-            <details className="faq" name="course-questions" key={question} open={index === 0}>
-              <summary>{question}<ChevronDown size={18} /></summary>
-              <p>{answer}</p>
-            </details>
-          ))}
+        <div>
+          <FaqList questions={questions} name="home-questions" firstOpen />
+          <Link className="browse-link" to="/faq">همهٔ سوالات متداول <ArrowLeft size={17} /></Link>
         </div>
-        <form className="feedback-form" id="feedback" onSubmit={sendFeedback}>
-          <h3>سوال یا نظری داری؟</h3>
-          <div className="form-fields">
-            <label htmlFor="feedback-name">نام و نام خانوادگی</label>
-            <input id="feedback-name" name="name" autoComplete="name" maxLength="80" required />
-            <label htmlFor="feedback-message">پیام شما</label>
-            <textarea id="feedback-message" name="message" rows="3" maxLength="2000" required />
-          </div>
-          <div className="feedback-actions">
-            <button className="button button-copper">ثبت پیام <ArrowLeft size={17} /></button>
-            <p className="form-status" role="status">{status}</p>
-          </div>
-        </form>
+        <FeedbackForm />
       </div>
     </section>
   )
@@ -290,7 +232,7 @@ function Guide({ open }) {
   )
 }
 
-function Journal({ open }) {
+function Journal() {
   return (
     <section className="site-width section-gap journal" id="journal" aria-labelledby="journal-title">
       <div className="section-heading">
@@ -298,20 +240,9 @@ function Journal({ open }) {
         <p>راهنمای انتخاب و نگهداری ساز، تمرین نوازندگی و خواندن نت.</p>
       </div>
       <div className="journal-grid">
-        {articles.map((article, index) => (
-          <article className={index === 0 ? 'journal-card journal-featured' : 'journal-card'} key={article.id}>
-            <img src={image(article.image)} alt={article.alt} loading="lazy" width="276" height="180" />
-            <div className="journal-content">
-              <p className="journal-meta"><span>{article.category}</span><span><Clock3 size={14} /> {number.format(article.minutes)} دقیقه</span></p>
-              <h3><button type="button" className="card-trigger" onClick={() => open('article', article)}>{article.title}</button></h3>
-              {index === 0 && <p className="journal-excerpt">{article.excerpt}</p>}
-              <span className="journal-link" aria-hidden="true">
-                {index === 0 && 'خواندن مقاله'} <ArrowLeft size={17} />
-              </span>
-            </div>
-          </article>
-        ))}
+        {articles.map((article, index) => <ArticleCard key={article.id} article={article} layout={index === 0 ? 'featured' : 'compact'} />)}
       </div>
+      <Link className="browse-link" to="/journal">همهٔ مقاله‌ها <ArrowLeft size={17} /></Link>
     </section>
   )
 }
@@ -326,9 +257,9 @@ function Footer({ open }) {
             <p>دوره‌های آنلاین نوازندگی گیتار، پیانو، ویولن و سنتور.</p>
           </div>
           <nav aria-label="پیوندهای پایین صفحه">
-            <a href="#courses">دوره‌های آموزشی</a>
-            <a href="#journal">مجلهٔ موسیقی</a>
-            <a href="#feedback">ثبت نظر</a>
+            <Link to="/courses">دوره‌های آموزشی</Link>
+            <Link to="/journal">مجلهٔ موسیقی</Link>
+            <Link to="/faq#feedback">ثبت نظر</Link>
           </nav>
           <a className="icon-button footer-top" href="#home" aria-label="بازگشت به بالای صفحه"><ArrowDown size={20} /></a>
         </div>
@@ -341,8 +272,31 @@ function Footer({ open }) {
   )
 }
 
+export function Home({ open }) {
+  useEffect(() => {
+    document.title = 'شهرآوا | آموزشگاه موسیقی آنلاین'
+  }, [])
+
+  return (
+    <>
+      <Hero />
+      <Benefits />
+      <div className="mid-page">
+        <InstrumentBanners />
+        <CourseCatalog />
+      </div>
+      <Newsletter />
+      <Support />
+      <Guide open={open} />
+      <Journal />
+    </>
+  )
+}
+
 export default function App() {
-  const [selected, setSelected] = useState('guitar')
+  const { pathname, hash } = useLocation()
+  const currentPath = useRef(pathname)
+  const main = useRef(null)
   const [modal, setModal] = useState(null)
   const [basket, setBasket] = useState(() => {
     const ids = readLocal('basket', [])
@@ -358,28 +312,27 @@ export default function App() {
     writeLocal('basket', next.map((course) => course.id))
   }
 
+  useEffect(() => {
+    if (currentPath.current !== pathname) {
+      currentPath.current = pathname
+      if (!hash) main.current.focus({ preventScroll: true })
+    }
+  }, [pathname, hash])
+
   return (
     <>
       <a className="skip-link" href="#main">رفتن به محتوای اصلی</a>
-      <Header open={open} count={basket.length} />
-      <main id="main">
-        <Hero />
-        <Benefits />
-        <div className="mid-page">
-          <InstrumentBanners choose={setSelected} />
-          <CourseCatalog selected={selected} choose={setSelected} open={open} />
-        </div>
-        <Newsletter />
-        <Support />
-        <Guide open={open} />
-        <Journal open={open} />
+      <Header key={pathname} open={open} count={basket.length} />
+      <main id="main" ref={main} tabIndex={-1}>
+        <Outlet context={{ open, basket, updateBasket }} />
       </main>
       <Footer open={open} />
       {modal && (
         <SiteDialog type={modal.type} onClose={() => setModal(null)}>
-          {(close) => <DialogContent key={modal.type + (modal.item?.id ?? '')} modal={modal} open={open} close={close} basket={basket} updateBasket={updateBasket} choose={setSelected} />}
+          {(close) => <DialogContent key={modal.type} modal={modal} close={close} basket={basket} updateBasket={updateBasket} />}
         </SiteDialog>
       )}
+      <ScrollRestoration getKey={scrollKey} />
     </>
   )
 }

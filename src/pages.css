@@ -1,0 +1,247 @@
+.inner-page { padding-block: 10px clamp(55px, 7vw, 95px); }
+.inner-page h1 {
+  font: 800 clamp(33px, 5vw, 66px)/1.22 var(--font-display);
+  text-wrap: balance;
+}
+.inner-page h2 {
+  font: 800 clamp(20px, 2.6vw, 32px)/1.35 var(--font-display);
+}
+
+.browse-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-block-start: 13px;
+  color: var(--color-copper);
+  font-weight: 700;
+}
+.browse-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.browse-link svg { flex: none; }
+
+.page-intro {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(175px, 17vw, 224px);
+  padding: clamp(24px, 2.8vw, 36px) clamp(24px, 5vw, 62px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 21px;
+}
+.page-intro p { margin-block-start: 10px; max-width: 39ch; font-size: clamp(15px, 1.5vw, 18px); line-height: 1.8; }
+.page-intro img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.page-intro-courses { color: #fff3e7; background: var(--dark); border-color: transparent; }
+.page-intro-courses p { color: #f0d7c7; }
+.page-intro-courses::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: linear-gradient(270deg, #261813 12%, #321b12f5 40%, #351b10b4 74%, #351b106e);
+}
+.page-intro-journal, .page-intro-faq { background: #f1e4d7; }
+.page-intro-journal::after, .page-intro-faq::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: url("/images/music-notes.webp") left 54% / min(83%, 850px) auto no-repeat;
+  mask-image: linear-gradient(90deg, #000 30%, transparent 85%);
+  opacity: .14;
+}
+.page-intro-journal p, .page-intro-faq p { color: var(--color-muted); }
+.page-intro-faq { min-height: clamp(165px, 17vw, 210px); }
+
+.archive-section { margin-block-start: clamp(20px, 4vw, 38px); }
+.archive-tools {
+  display: grid;
+  gap: 16px;
+  padding: clamp(12px, 2.2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+.archive-fields { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.archive-field { min-width: 0; }
+.archive-field label { display: block; margin-block-end: 5px; font-size: 13px; font-weight: 700; }
+.archive-field select {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #d2b9a9;
+  border-radius: 10px;
+  padding-inline: 9px 16px;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  font-size: 14px;
+}
+.archive-field select:focus-visible { outline: 2px solid var(--color-copper); outline-offset: 3px; }
+.archive-search .search-field { margin: 0; }
+.archive-search input { font-size: 15px; }
+.archive-tools-inline { grid-template-columns: minmax(0, 1fr) minmax(220px, .42fr); align-items: end; }
+.results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding-block: clamp(19px, 3vw, 33px) 13px;
+}
+.results-heading p, .results-count { color: var(--color-muted); font-size: 14px; }
+.results-heading .browse-link { margin: 0; }
+.empty-results {
+  display: grid;
+  place-items: center;
+  gap: 13px;
+  min-height: 219px;
+  padding: 20px;
+  border: 1px dashed #cbb4a4;
+  border-radius: 16px;
+  color: var(--color-muted);
+  text-align: center;
+}
+.empty-results > svg { color: var(--color-copper); }
+
+.article-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.journal-tile {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+  align-items: stretch;
+}
+.journal-tile img { aspect-ratio: 1.78; max-height: 220px; }
+.journal-tile .journal-content { display: flex; flex-direction: column; align-items: start; padding: 13px 10px 3px; }
+.journal-tile .journal-link { padding-inline: 9px; margin-block-start: auto; margin-inline-start: -9px; }
+.journal-tile h3 { max-width: 100%; }
+.journal-lead {
+  grid-column: 1 / -1;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 285px;
+  gap: 12px;
+  background: #f4e7d9;
+}
+.journal-lead img { aspect-ratio: 1.9; }
+.journal-lead .journal-content { padding: clamp(15px, 3.2vw, 46px); }
+.journal-lead h3 { max-width: 100%; margin-block: 8px; font: 800 clamp(24px, 3.6vw, 38px)/1.35 var(--font-display); }
+.journal-lead .journal-link { padding-inline: 9px; margin-block-start: 8px; margin-inline-start: -9px; }
+
+.breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; min-height: 46px; }
+.breadcrumbs li { display: inline-flex; align-items: center; gap: 8px; color: var(--color-muted); font-size: 13px; }
+.breadcrumbs li[aria-current] { color: var(--color-ink); font-weight: 700; }
+.breadcrumbs a { display: grid; align-items: center; min-height: 36px; }
+.breadcrumbs a:hover { color: var(--color-copper); text-decoration: underline; }
+.detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, .44fr);
+  gap: clamp(22px, 5vw, 68px);
+  align-items: start;
+  margin-block-start: 24px;
+}
+.detail-aside { position: sticky; top: 24px; }
+.detail-heading { margin-block-end: 20px; }
+.course-detail {
+  grid-template-areas: "heading purchase" "cover purchase" "syllabus purchase";
+  row-gap: 22px;
+}
+.course-detail .detail-heading { grid-area: heading; margin: 0; }
+.course-cover { grid-area: cover; }
+.purchase-aside { grid-area: purchase; }
+.course-detail .syllabus { grid-area: syllabus; }
+.detail-heading h1 { margin-block: 6px 12px; font-size: clamp(32px, 4.8vw, 56px); }
+.detail-heading > p:not(.journal-meta) { color: var(--color-muted); font-size: 17px; line-height: 1.95; }
+.detail-heading .course-meta + p { margin-block-start: 13px; }
+.topic-link { display: inline-flex; align-items: center; min-height: 40px; color: var(--color-copper); font-weight: 700; }
+.topic-link:hover, .journal-meta a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.course-cover, .reading-cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.9;
+  border-radius: 16px;
+  object-fit: cover;
+  background: var(--dark);
+}
+.purchase-panel {
+  padding: clamp(19px, 2.65vw, 32px);
+  border: 1px solid #e2c7af;
+  border-radius: 17px;
+  background: #f3e5d7;
+}
+.purchase-heading { display: flex; align-items: center; gap: 11px; margin-block-end: 14px; }
+.purchase-heading > span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--color-copper); background: var(--color-surface); }
+.purchase-heading h2 { font-size: 23px; }
+.purchase-title { margin-block-end: 11px; color: var(--color-muted); }
+.purchase-panel .course-price { line-height: 1.55; }
+.purchase-panel .course-price strong { font-size: clamp(25px, 2.6vw, 35px); }
+.purchase-panel .course-price small { font-size: 15px; }
+.purchase-panel .button { width: 100%; margin-block: 14px 10px; }
+.purchase-status { color: var(--color-muted); font-size: 13px; }
+.syllabus ol { display: grid; gap: 8px; margin-block-start: 11px; }
+.syllabus li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  font-size: 15px;
+}
+.syllabus li > span { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 8px; color: var(--color-copper); background: var(--light-copper); font-weight: 700; }
+.related-section { margin-block-start: clamp(27px, 4vw, 47px); }
+
+.faq-columns { margin-block-start: clamp(20px, 4vw, 37px); gap: clamp(20px, 4vw, 46px); }
+.faq-groups { display: grid; gap: 25px; }
+.faq-groups .archive-tools { gap: 7px; }
+.faq-groups h2 { margin-block-end: 11px; }
+.faq-aside .feedback-form { padding: clamp(15px, 2.4vw, 24px); }
+.faq-aside .feedback-form h2 { font-size: 23px; }
+
+.reading-page { max-width: 1000px; margin: 12px auto 0; }
+.reading-heading { max-width: 800px; }
+.reading-heading .journal-meta a { display: inline-flex; align-items: center; min-height: 40px; }
+.reading-cover { max-height: 407px; }
+.reading-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 235px); gap: clamp(22px, 5vw, 55px); align-items: start; margin-block-start: clamp(23px, 5vw, 42px); }
+.reading-index {
+  position: sticky;
+  top: 24px;
+  grid-area: 1 / 2;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--color-surface);
+}
+.reading-index h2 { display: flex; align-items: center; gap: 7px; font-size: 18px; margin-block-end: 5px; }
+.reading-index h2 svg { color: var(--color-copper); }
+.reading-index a { display: flex; align-items: center; min-height: 44px; color: var(--color-muted); font-size: 14px; }
+.reading-index a:hover { color: var(--color-copper); text-decoration: underline; }
+.reading-index li + li { border-block-start: 1px solid var(--line); }
+.reading-body { min-width: 0; }
+.reading-body section + section { margin-block-start: 26px; }
+.reading-body h2 { font-size: clamp(21px, 2.6vw, 29px); }
+.reading-body p { margin-block-start: 8px; color: var(--color-muted); font-size: 17px; line-height: 2; }
+
+.not-found { display: grid; justify-items: start; align-content: center; gap: 14px; min-height: 55vh; }
+.not-found p { color: var(--color-muted); }
+
+@media (max-width: 850px) {
+  .archive-tools-inline { grid-template-columns: 1fr; }
+  .archive-tools-inline .archive-search { max-width: 430px; }
+  .article-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .inner-page { padding-block-start: 6px; }
+  .page-intro { border-radius: 16px; }
+  .page-intro-courses::after { background: linear-gradient(270deg, #261813f5, #321b12de 68%, #351b10ae); }
+  .archive-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .archive-fields .archive-search { grid-column: 1 / -1; }
+  .article-grid, .detail-columns, .journal-lead, .reading-columns { grid-template-columns: 1fr; }
+  .course-detail { grid-template-areas: "heading" "cover" "purchase" "syllabus"; }
+  .journal-lead { gap: 0; }
+  .journal-lead img { max-height: 220px; }
+  .detail-aside, .reading-index { position: static; }
+  .reading-index { grid-area: auto; }
+  .course-cover, .reading-cover { aspect-ratio: 1.62; }
+  .detail-heading > p:not(.journal-meta), .reading-body p { font-size: 16px; }
+}

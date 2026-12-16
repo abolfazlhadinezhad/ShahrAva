@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, BookOpen, Check, CirclePlay, Music2, Search, ShoppingBag, SlidersHorizontal, Trash2, X } from 'lucide-react'
+import { Link } from 'react-router'
+import { ArrowLeft, BookOpen, Music2, Search, ShoppingBag, Trash2, X } from 'lucide-react'
 import { articles, courses, image, instruments, number, price } from './content.js'
+import { articleLink, courseLink, instrumentLink, matchesSearch, normalizeSearch } from './links.js'
 
 const storagePrefix = 'shahrava:'
 
@@ -72,17 +74,13 @@ export function SiteDialog({ type, onClose, children }) {
   )
 }
 
-function normalize(text) {
-  return text.toLowerCase().replaceAll('ي', 'ی').replaceAll('ك', 'ک').replace(/[‌\s]+/g, ' ').trim()
-}
-
-function SearchPanel({ open }) {
+function SearchPanel({ close }) {
   const [query, setQuery] = useState('')
-  const terms = normalize(query)
+  const terms = normalizeSearch(query)
   const results = terms ? [
-    ...courses.map((item) => ({ item, type: 'course', category: 'دورهٔ آموزشی' })),
-    ...articles.map((item) => ({ item, type: 'article', category: item.category })),
-  ].filter(({ item, category }) => normalize(`${item.title} ${item.level ?? ''} ${category}`).includes(terms)) : []
+    ...courses.map((item) => ({ item, href: courseLink(item), type: 'course', category: 'دورهٔ آموزشی' })),
+    ...articles.map((item) => ({ item, href: articleLink(item), type: 'article', category: item.category })),
+  ].filter(({ item, category }) => matchesSearch(terms, item.title, item.level, category)) : []
 
   return (
     <>
@@ -95,45 +93,16 @@ function SearchPanel({ open }) {
         <>
           <p className="dialog-note" role="status">{results.length ? `${number.format(results.length)} نتیجه پیدا شد.` : 'نتیجه‌ای پیدا نشد. یک عبارت کوتاه‌تر را امتحان کنید.'}</p>
           <div className="dialog-list">
-            {results.map(({ item, type, category }) => (
-              <button type="button" className="dialog-list-link" key={item.id} onClick={() => open(type, item)}>
+            {results.map(({ item, href, type, category }) => (
+              <Link to={href} className="dialog-list-link" key={item.id} onClick={close}>
                 <span className="dialog-list-icon">{type === 'course' ? <Music2 size={19} /> : <BookOpen size={19} />}</span>
                 <span><strong>{item.title}</strong><small>{category}</small></span>
                 <ArrowLeft size={17} />
-              </button>
+              </Link>
             ))}
           </div>
         </>
       ) : <p className="dialog-note">در دوره‌ها و مقاله‌های آموزشی جستجو کنید.</p>}
-    </>
-  )
-}
-
-function CoursePanel({ course, basket, updateBasket, open }) {
-  const inBasket = basket.some(({ id }) => id === course.id)
-
-  return (
-    <>
-      <img className="dialog-image" src={image(course.image)} alt="" />
-      <h2 id="dialog-title">{course.title}</h2>
-      <div className="course-meta flex flex-wrap gap-4">
-        <span><SlidersHorizontal size={16} />{course.level}</span>
-        <span><CirclePlay size={16} />{number.format(course.sessions)} جلسه</span>
-      </div>
-      <p className="dialog-description">{course.description}</p>
-      <h3>سرفصل‌های دوره</h3>
-      <ul className="topics">
-        {course.topics.map((topic) => <li key={topic}><Check size={17} />{topic}</li>)}
-      </ul>
-      <div className="dialog-total">
-        <strong>{price(course.price)}</strong>
-        {inBasket ? (
-          <button type="button" className="button button-dark" onClick={() => open('basket')}>مشاهدهٔ سبد دوره‌ها <ArrowLeft size={17} /></button>
-        ) : (
-          <button type="button" className="button button-copper" onClick={() => updateBasket([...basket, course])}>افزودن به سبد <ShoppingBag size={17} /></button>
-        )}
-      </div>
-      <p className="sr-only" role="status">{inBasket ? 'این دوره در سبد شماست.' : ''}</p>
     </>
   )
 }
@@ -162,7 +131,7 @@ function BasketPanel({ basket, updateBasket, close }) {
             {basket.map((course) => (
               <div className="basket-row" key={course.id}>
                 <img src={image(course.image)} alt="" width="68" height="51" />
-                <span><strong>{course.title}</strong><small>{price(course.price)}</small></span>
+                <Link to={courseLink(course)} onClick={close}><strong>{course.title}</strong><small>{price(course.price)}</small></Link>
                 <button type="button" className="icon-button" aria-label={`حذف ${course.title} از سبد`} onClick={() => updateBasket(basket.filter(({ id }) => id !== course.id))}><Trash2 size={18} /></button>
               </div>
             ))}
@@ -177,7 +146,7 @@ function BasketPanel({ basket, updateBasket, close }) {
         <div className="basket-empty">
           <ShoppingBag size={28} />
           {!status && <p>هنوز دوره‌ای به سبد اضافه نکرده‌اید.</p>}
-          <a className="button button-copper" href="#courses" onClick={close}>مشاهدهٔ دوره‌ها <ArrowLeft size={17} /></a>
+          <Link className="button button-copper" to="/courses" onClick={close}>مشاهدهٔ دوره‌ها <ArrowLeft size={17} /></Link>
         </div>
       )}
       <p className="form-status" role="status">{status}</p>
@@ -235,44 +204,25 @@ function ProfilePanel() {
   )
 }
 
-export function DialogContent({ modal, open, close, choose, basket, updateBasket }) {
+export function DialogContent({ modal, close, basket, updateBasket }) {
   const { type, item } = modal
 
   switch (type) {
     case 'search':
-      return <SearchPanel open={open} />
-    case 'course':
-      return <CoursePanel course={item} basket={basket} updateBasket={updateBasket} open={open} />
+      return <SearchPanel close={close} />
     case 'basket':
       return <BasketPanel basket={basket} updateBasket={updateBasket} close={close} />
     case 'profile':
       return <ProfilePanel />
-    case 'article':
-      return (
-        <article className="article-detail">
-          <img className="dialog-image" src={image(item.image)} alt={item.alt} />
-          <p className="journal-meta"><span>{item.category}</span><span>{number.format(item.minutes)} دقیقه مطالعه</span></p>
-          <h2 id="dialog-title">{item.title}</h2>
-          {item.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        </article>
-      )
     case 'guide':
       return (
         <div className="dialog-list">
           {instruments.map(({ id, name, detail }) => (
-            <a
-              key={id}
-              href="#courses"
-              className="dialog-list-link"
-              onClick={() => {
-                choose(id)
-                close()
-              }}
-            >
+            <Link key={id} to={instrumentLink(id)} className="dialog-list-link" onClick={close}>
               <span className="dialog-list-icon"><Music2 size={19} /></span>
               <span><strong>{name}</strong><small>{detail}</small></span>
               <ArrowLeft size={17} />
-            </a>
+            </Link>
           ))}
         </div>
       )
